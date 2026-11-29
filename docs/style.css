@@ -75,7 +75,7 @@ code, pre { font-family: var(--mono); font-size: 0.92em; }
 .top-in { display: flex; align-items: center; gap: 32px; height: 56px; }
 .brand { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
 .topnav { display: flex; gap: 26px; margin-left: auto; }
-.topnav a { font-size: 14px; color: var(--stahl); text-decoration: none; padding: 4px 0; }
+.topnav a { font-size: 14px; color: var(--stahl); text-decoration: none; padding: 4px 0; white-space: nowrap; }
 .topnav a:hover { color: var(--creme); box-shadow: 0 2px 0 0 var(--amber); }
 
 .badge {
@@ -611,6 +611,12 @@ select.cfg-in { max-width: 230px; }
   .werk { grid-column: 1 / 13; }
   .doc { grid-column: 1 / 13; }
   .f-col, .f-col:last-child { grid-column: 1 / 13; }
+}
+
+/* five links need about 690px at full spacing, so close them up below that */
+@media (max-width: 720px) {
+  .top-in { gap: 20px; }
+  .topnav { gap: 16px; }
 }
 
 @media (max-width: 640px) {
