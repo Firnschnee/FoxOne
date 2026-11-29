@@ -22,4 +22,4 @@ Missing something or found a bug? Open an [Issue](https://github.com/Firnschnee/
 Using Thunderbird? Take a look at [BirdOne](https://github.com/Firnschnee/BirdOne).
 
 ---
-[Install](https://firnschnee.github.io/FoxOne/installation.html) | [In action](https://firnschnee.github.io/FoxOne/action.html) | Built on [Cascade](https://github.com/cascadefox/cascade) | Floating Findbar and dynamic bookmarks bar adapted from [LittleFox](https://github.com/biglavis/LittleFox) | [MIT](LICENSE)
+[Installation](https://firnschnee.github.io/FoxOne/installation.html) | Built on [Cascade](https://github.com/cascadefox/cascade) | Floating Findbar and dynamic bookmarks bar adapted from [LittleFox](https://github.com/biglavis/LittleFox) | License: [MIT](LICENSE)
