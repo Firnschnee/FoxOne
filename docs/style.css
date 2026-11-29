@@ -267,6 +267,336 @@ h2 .en { color: var(--stahl); font-weight: 400; }
 .doc .cap { margin-bottom: clamp(40px, 5vw, 64px); }
 
 /* ============================================================
+   CONFIGURATOR (configurator.html, js/configurator.js)
+   Three parts: the sketch of the bar on top, the form built from
+   the CONFIG block on the left, the result on the right.
+   ============================================================ */
+.doc--wide { grid-column: 1 / 13; }
+
+.cfg-status { margin-top: 24px; color: var(--stahl); }
+.cfg-status.is-bad { color: var(--creme); border-left: 2px solid var(--amber); padding-left: 20px; }
+
+.cfg { margin-top: 28px; --cfg-stage-h: 0px; }
+/* .btn and friends set a display of their own, which would beat [hidden] */
+.cfg [hidden] { display: none !important; }
+
+.cfg-tag {
+  color: var(--amber-text); font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+}
+.cfg-fine { font-size: 13px; line-height: 20px; color: var(--stahl); }
+
+.cfg-seg { display: inline-flex; }
+.cfg-seg button {
+  border: 1px solid var(--hair); color: var(--stahl);
+  font-size: 13px; line-height: 18px; padding: 4px 11px;
+}
+.cfg-seg button + button { margin-left: -1px; }
+.cfg-seg button:hover { color: var(--creme); }
+.cfg-seg button[aria-pressed="true"] { position: relative; border-color: var(--amber); color: var(--amber-text); }
+
+/* ---------- the sketch: stays in view while the form scrolls ---------- */
+.cfg-stage {
+  position: sticky; top: 57px; z-index: 50;
+  background: var(--grund);
+  padding-block: 12px 16px;
+}
+.cfg-stage-head { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+.cfg-version { margin-left: auto; font-size: 12px; color: var(--silber); }
+
+/* The script puts every CONFIG value on .fx under FoxOne's own names. The
+   short names below pick the dark or the light set. */
+.fx {
+  --b: var(--uc-color-base);
+  --s: var(--uc-color-surface);
+  --a: var(--uc-color-accent);
+  --t: var(--uc-color-text);
+  --h: var(--uc-color-hover);
+  --th: var(--uc-tab-hover-text);
+  --r: calc(var(--uc-rounded) * var(--uc-border-radius));
+  --page: #15171c;
+  --ink: #262a32;
+  border: 1px solid var(--hair);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 12.5px; line-height: 16px; letter-spacing: 0;
+  user-select: none;
+}
+.fx[data-scheme="light"] {
+  --b: var(--uc-light-color-base);
+  --s: var(--uc-light-color-surface);
+  --a: var(--uc-light-color-accent);
+  --t: var(--uc-light-color-text);
+  --h: var(--uc-light-color-hover);
+  --th: var(--uc-light-tab-hover-text);
+  --page: #ffffff;
+  --ink: #e4e4e4;
+}
+
+/* The bar is a size container: the script rewrites `vw` in the CONFIG
+   values to `cqw`, so widths count against the sketch, not the page. */
+.fx-bar {
+  container-type: inline-size;
+  display: flex; align-items: center;
+  height: 44px; padding-left: 4px; overflow: hidden;
+  background: var(--b); color: var(--t);
+}
+/* Like #nav-bar: as wide as --uc-urlbar-min-width, wider while the field
+   is focused. The tabs get what is left. */
+.fx-navbar {
+  display: flex; align-items: center;
+  flex: none; width: var(--uc-urlbar-min-width); max-width: 70%;
+  transition: width 0.25s ease;
+}
+.fx:has(.fx-url:focus) .fx-navbar { width: var(--uc-urlbar-max-width); }
+
+.fx-btn { flex: none; display: grid; place-items: center; width: 32px; height: 32px; }
+
+/* Auto-hide (1): the buttons collapse and come back when the pointer has
+   rested on the nav bar for --uc-hover-reveal-delay. */
+.fx-nav { max-width: 32px; overflow: hidden; transition: max-width 0.2s ease; }
+.fx:is([data-uc-autohide-nav-buttons="1"], [data-uc-autohide-nav-buttons="2"]) .fx-nav { max-width: 0; }
+.fx:is([data-uc-autohide-nav-buttons="1"], [data-uc-autohide-nav-buttons="2"])
+  .fx-navbar:hover:not(:has(:is(.fx-actions, .fx-shield, .fx-perm):hover)) .fx-nav {
+  max-width: 32px;
+  transition-delay: var(--uc-hover-reveal-delay);
+}
+/* Resting on the star or the shield moves nothing: hidden buttons stay
+   hidden, revealed ones stay. The endless delay freezes whichever it is. */
+.fx-navbar:has(:is(.fx-actions, .fx-shield, .fx-perm):hover) .fx-nav { transition-delay: 9999s; }
+
+/* Icons that only show while the pointer rests on the star or the shield. */
+.fx-actions { display: flex; }
+.fx-extra { max-width: 0; opacity: 0; overflow: hidden; }
+.fx-actions:hover .fx-extra,
+.fx-shield:hover + .fx-perm,
+.fx-perm:hover {
+  max-width: 32px; opacity: 1;
+  transition: max-width 0s 0.3s, opacity 0s 0.3s;
+}
+.fx-btn svg {
+  width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 1.3;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.fx-btn:hover { color: var(--th); }
+.fx-btn.is-dim { opacity: 0.4; }
+
+.fx-url {
+  display: flex; align-items: center;
+  flex: 1 1 0; min-width: 0; height: 32px;
+  border: 1px solid transparent; border-radius: var(--r);
+  cursor: text;
+}
+.fx-url:focus { outline: none; background: var(--s); border-color: var(--a); }
+.fx-url-text {
+  flex: 1 1 0; min-width: 0; align-self: stretch;
+  overflow: hidden; white-space: nowrap;
+  font-size: 13.5px; line-height: 30px;
+}
+.fx-url-text i { font-style: normal; opacity: 0.65; }
+.fx[data-fresh] .fx-url-text { padding-left: 10px; }
+.fx[data-fresh] .fx-pageaction { display: none; }
+
+/* Like Firefox's tabs: they share the strip evenly up to their cap, and the
+   selected one has the higher cap. */
+.fx-tabs { display: flex; align-items: center; flex: 1 1 0; min-width: 0; overflow: hidden; }
+.fx-tab {
+  display: flex; align-items: center; gap: 8px;
+  flex: 100 100 0; height: 32px;
+  min-width: var(--uc-tab-min-width); max-width: var(--uc-inactive-tab-width);
+  padding-inline: 10px; overflow: hidden; white-space: nowrap;
+  cursor: default;
+  transition: max-width 100ms ease-out;
+}
+.fx-tab > span { min-width: 0; overflow: hidden; mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
+.fx-tab.is-sel { max-width: var(--uc-active-tab-width); color: var(--a); }
+.fx-tab:not(.is-sel):hover { color: var(--th); }
+.fx-fav { flex: none; width: 14px; height: 14px; border-radius: 50%; background: currentColor; opacity: 0.85; }
+
+.fx-drag { flex: 0 0 var(--uc-drag-space); }
+.fx-win { display: flex; }
+.fx-win .fx-btn { width: 44px; }
+
+.fx-page { position: relative; height: 124px; padding: 24px 20px; overflow: hidden; background: var(--page); }
+.fx-line { display: block; height: 8px; margin-bottom: 12px; background: var(--ink); }
+
+.fx-find {
+  position: absolute;
+  top: var(--findbar-top); right: var(--findbar-right);
+  width: var(--findbar-width); max-width: calc(100% - 2 * var(--findbar-right));
+  display: flex; align-items: center;
+  height: 40px; padding-inline: 12px 4px;
+  background: var(--b); color: var(--t);
+  border-radius: var(--r);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.2);
+}
+.fx-find { transition: translate 100ms ease-out var(--uc-dynamic-bookmarks-hide-delay); }
+.fx-find-text { flex: 1 1 0; min-width: 0; font-size: 13px; }
+
+/* Bookmarks bar. With --uc-dynamic-bookmarks at 0 it is the plain row these
+   first rules draw. */
+.fx-under { position: relative; }
+.fx-bm {
+  display: flex; align-items: center; gap: 4px;
+  height: 39px; padding: 6px 8px; overflow: hidden;
+  background: var(--b); color: var(--t);
+}
+.fx-bm-item { display: flex; align-items: center; gap: 6px; height: 27px; padding-inline: 6px; white-space: nowrap; }
+.fx-bm-item:hover { color: var(--th); }
+.fx-bm .fx-fav { width: 12px; height: 12px; }
+
+/* At 1 it hangs over the page and stays out of sight. The timings are
+   FoxOne's: fade out after the hide delay, lose the hit box after the fade. */
+.fx[data-uc-dynamic-bookmarks="1"] .fx-bm {
+  position: absolute; z-index: 2; top: 0; left: 0; right: 0;
+  opacity: 0; visibility: hidden;
+  transform-origin: top; transform: scaleY(0.96) translateY(-4px);
+  transition:
+    opacity 100ms ease-out var(--uc-dynamic-bookmarks-hide-delay),
+    transform 100ms ease-out var(--uc-dynamic-bookmarks-hide-delay),
+    visibility 0s step-end calc(100ms + var(--uc-dynamic-bookmarks-hide-delay));
+}
+/* Never while the URL field is focused, as in Firefox, where the results
+   list would sit in the same place. */
+.fx[data-uc-dynamic-bookmarks="1"]:not(:has(.fx-url:focus)) {
+  /* Shown: pointer on the address or on the bar itself, or a fresh tab. The
+     find bar moves down out of the way. */
+  &:is(:has(.fx-url-text:hover), :has(.fx-bm:hover), [data-fresh][data-uc-dynamic-bookmarks-newtab="1"]) {
+    .fx-bm { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+    .fx-find { translate: 0 var(--uc-bookmarks-bar-height); transition-delay: 0s; }
+  }
+  /* Coming from the address, both wait out the reveal delay. */
+  &:has(.fx-url-text:hover):not(:has(.fx-bm:hover)):not([data-fresh][data-uc-dynamic-bookmarks-newtab="1"]) :is(.fx-bm, .fx-find) {
+    transition-delay: var(--uc-hover-reveal-delay);
+  }
+}
+.fx-find .fx-btn { width: 30px; height: 28px; border-radius: calc(var(--r) / 2); }
+.fx-find .fx-btn:hover { background: var(--h); color: inherit; }
+.fx-find-opt { font-size: 11.5px; font-weight: 700; }
+
+/* The switches. Each line is one setting, the value the script wrote onto
+   .fx as a data attribute decides whether the part is drawn. */
+.fx[data-uc-autohide-nav-buttons="3"] .fx-nav,
+.fx[data-uc-hide-disabled-nav-buttons="1"] .fx-nav.is-dim,
+.fx[data-uc-hide-urlbar-buttons="1"] .fx-pageaction,
+.fx[data-uc-show-all-tabs-button="0"] .fx-alltabs,
+.fx[data-uc-hide-extension-icons="1"] .fx-bar:not(:has(:is(.fx-menu, .fx-puzzle-right, .fx-ext):hover)) .fx-ext,
+.fx[data-uc-hide-window-buttons="1"] .fx-win,
+.fx[data-uc-extensions-button-right="1"] .fx-puzzle-left,
+.fx[data-uc-extensions-button-right="0"] .fx-puzzle-right,
+.fx[data-show-highlight-all="0"] .fx-find-hl,
+.fx[data-show-match-case="0"] .fx-find-case,
+.fx[data-show-match-diacritics="0"] .fx-find-dia,
+.fx[data-show-whole-words="0"] .fx-find-word { display: none; }
+
+/* ---------- form and result, side by side ---------- */
+.cfg-cols {
+  display: grid; grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gutter); align-items: start;
+  margin-top: 8px;
+}
+.cfg-form { grid-column: 1 / 8; min-width: 0; }
+.cfg-out {
+  grid-column: 8 / 13; min-width: 0;
+  position: sticky; top: calc(57px + var(--cfg-stage-h));
+  max-height: calc(100vh - 57px - var(--cfg-stage-h) - 16px);
+  overflow-y: auto; scrollbar-width: thin;
+  padding-top: 32px;
+}
+
+.cfg-group { border: 0; min-width: 0; margin-top: 32px; }
+.cfg-group legend {
+  padding: 0; margin-bottom: 8px;
+  color: var(--amber-text); font-size: 13px; font-weight: 700; letter-spacing: 0.05em;
+}
+.cfg-block { border-top: 1px solid var(--hair); padding-block: 10px 14px; }
+
+.cfg-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 38px;
+  align-items: center; column-gap: 12px;
+  min-height: 40px;
+}
+.cfg-label { min-width: 0; cursor: pointer; }
+.cfg-name { display: block; padding: 0; border: 0; background: none; font-size: 13.5px; overflow-wrap: anywhere; }
+.cfg-hint { display: block; font-size: 13px; line-height: 18px; color: var(--stahl); }
+.cfg-row.is-changed .cfg-name { color: var(--amber-text); }
+
+.cfg-reset { font-size: 12px; color: var(--silber); text-align: right; visibility: hidden; }
+.cfg-row.is-changed .cfg-reset { visibility: visible; }
+.cfg-reset:hover, .cfg-reset-all:hover { color: var(--amber-text); }
+
+.cfg-ctl { display: inline-flex; align-items: center; gap: 8px; justify-self: end; }
+.cfg-in {
+  font-family: var(--mono); font-size: 13px; line-height: 18px;
+  color: var(--creme); background: var(--tief);
+  border: 1px solid var(--hair); border-radius: 0;
+  padding: 5px 8px;
+}
+.cfg-in--hex { width: 88px; }
+.cfg-in--num { width: 76px; }
+.cfg-in--text { width: min(330px, 40vw); }
+select.cfg-in { max-width: 230px; }
+.cfg-row.is-bad .cfg-in { border-color: #cc241d; }
+.cfg-ctl input[type="color"] {
+  width: 34px; height: 30px; padding: 0;
+  border: 1px solid var(--hair); background: none; cursor: pointer;
+}
+.cfg-ctl input[type="color"]::-moz-color-swatch { border: 0; }
+.cfg-ctl input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.cfg-ctl input[type="color"]::-webkit-color-swatch { border: 0; }
+.cfg-unit, .cfg-word { font-size: 13px; line-height: 18px; color: var(--stahl); }
+.cfg-word { max-width: 30ch; text-align: right; }
+
+.cfg-switch {
+  appearance: none; flex: none; position: relative;
+  width: 38px; height: 20px;
+  border: 1px solid var(--hair); background: var(--tief); cursor: pointer;
+}
+.cfg-switch::before {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 12px; height: 12px; background: var(--silber);
+  transition: transform 120ms linear, background 120ms linear;
+}
+.cfg-switch:checked { border-color: var(--amber); }
+.cfg-switch:checked::before { transform: translateX(18px); background: var(--amber); }
+
+.cfg-desc { margin-block: 4px 6px; font-size: 14px; line-height: 21px; color: var(--stahl); }
+.cfg-desc p { max-width: 64ch; }
+.cfg-desc summary { width: fit-content; font-size: 12px; color: var(--silber); cursor: pointer; }
+.cfg-desc summary:hover { color: var(--amber-text); }
+.cfg-more { margin-top: 4px; white-space: pre-line; }
+
+.cfg-adv { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--hair); }
+.cfg-adv > summary { font-size: 14px; font-weight: 600; cursor: pointer; }
+.cfg-adv > summary:hover { color: var(--amber-text); }
+
+.cfg-out-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.cfg-reset-all { font-size: 12px; color: var(--stahl); }
+.cfg-out .cfg-fine { margin-top: 10px; }
+.cfg-out h3 { margin-top: 24px; margin-bottom: 8px; }
+.cfg-out pre { max-height: 190px; margin-block: 0 10px; padding: 12px 14px; font-size: 12.5px; line-height: 19px; }
+.cfg-actions { display: flex; gap: 10px; }
+.cfg-actions .btn { padding: 7px 14px; font-size: 13px; }
+.cfg-notes { margin-top: 24px; font-size: 13px; line-height: 20px; color: var(--stahl); }
+
+@media (max-width: 900px) {
+  /* one column, and the sketch scrolls away with the page */
+  .cfg-stage { position: static; }
+  .cfg-form, .cfg-out { grid-column: 1 / 13; }
+  .cfg-out { position: static; max-height: none; overflow: visible; }
+  .cfg-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .cfg-reset { grid-column: 1 / 3; text-align: left; }
+  .cfg-row:not(.is-changed) .cfg-reset { display: none; }
+  .cfg-in--text { width: min(330px, 52vw); }
+}
+
+@media (max-width: 640px) {
+  /* too narrow for a one-line bar: keep its proportions and let it scroll */
+  .fx { overflow-x: auto; }
+  .fx-bar, .fx-page { min-width: 620px; }
+}
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 @media (max-width: 1080px) {

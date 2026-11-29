@@ -1,0 +1,145 @@
+---
+layout: default
+title: Configurator
+wide: true
+---
+
+<h1>configurator<i class="dot" aria-hidden="true" style="display:inline-block;width:0.13em;height:0.13em;background:var(--amber);margin-left:0.05em;"></i></h1>
+
+<p>Set FoxOne up here instead of editing the CONFIG block by hand, then download the result. The page reads the settings from the current <code>userChrome.css</code>, so it lists exactly what the file has. The scrollbar and blank-page settings of <code>userContent.css</code> are not covered yet, see <a href="customisation.html">Customisation</a> for those.</p>
+
+<p class="cfg-status" id="cfg-status">Loading FoxOne's files …</p>
+<noscript><p class="cfg-status is-bad">The configurator needs JavaScript. Without it, edit the CONFIG block by hand as described under <a href="customisation.html">Customisation</a>.</p></noscript>
+
+<div class="cfg" id="cfg" hidden
+     data-chrome="https://raw.githubusercontent.com/Firnschnee/FoxOne/main/userChrome.css"
+     data-content="https://raw.githubusercontent.com/Firnschnee/FoxOne/main/userContent.css">
+
+  <svg hidden>
+    <symbol id="i-back" viewBox="0 0 16 16"><path d="M13 8H3M7 4 3 8l4 4"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 2 3 4v4c0 3 2 5 5 6 3-1 5-3 5-6V4z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 2 1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+    <symbol id="i-up" viewBox="0 0 16 16"><path d="m4 10 4-4 4 4"/></symbol>
+    <symbol id="i-perm" viewBox="0 0 16 16"><path d="M3 5h3.5M9.5 5H13M3 11h6.5M12.5 11h.5"/><circle cx="8" cy="5" r="1.5"/><circle cx="11" cy="11" r="1.5"/></symbol>
+    <symbol id="i-reader" viewBox="0 0 16 16"><path d="M4 2.5h8v11H4zM6 5.5h4M6 8h4M6 10.5h2.5"/></symbol>
+    <symbol id="i-translate" viewBox="0 0 16 16"><path d="M2.5 4h6M5.5 2.5V4M7.5 4c-.5 2.5-2.5 4.5-5 5.5M4 6.5c1 1.5 2.5 2.5 4 3M8.5 13.5l2.5-6 2.5 6M9.3 11.7h3.4"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 16 16"><path d="M3 6h3V5a1.5 1.5 0 0 1 3 0v1h3v3h-1a1.5 1.5 0 0 0 0 3h1v1H3z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h10"/></symbol>
+    <symbol id="i-min" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
+    <symbol id="i-max" viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="m3.5 3.5 9 9m0-9-9 9"/></symbol>
+    <symbol id="i-ext-a" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 5v3l2 1"/></symbol>
+    <symbol id="i-ext-b" viewBox="0 0 16 16"><path d="M3 3h10v10H3zM3 7h10"/></symbol>
+  </svg>
+
+  <section class="cfg-stage" id="cfg-stage" aria-label="Sketch of the bar">
+    <div class="cfg-stage-head">
+      <span class="cfg-tag">sketch</span>
+      <span class="cfg-seg" role="group" aria-label="Colour scheme of the sketch">
+        <button type="button" data-scheme="dark" aria-pressed="true">dark</button>
+        <button type="button" data-scheme="light" aria-pressed="false">light</button>
+      </span>
+      <span class="cfg-version" id="cfg-version"></span>
+    </div>
+
+    <div class="fx" id="fx" data-scheme="dark" aria-hidden="true">
+      <div class="fx-bar">
+        <div class="fx-navbar">
+          <span class="fx-btn fx-nav"><svg><use href="#i-back"/></svg></span>
+          <span class="fx-btn fx-nav is-dim"><svg><use href="#i-forward"/></svg></span>
+          <span class="fx-url" tabindex="-1">
+            <span class="fx-btn fx-pageaction fx-shield"><svg><use href="#i-shield"/></svg></span>
+            <span class="fx-btn fx-pageaction fx-extra fx-perm"><svg><use href="#i-perm"/></svg></span>
+            <span class="fx-url-text">github.com<i>/Firnschnee/FoxOne</i></span>
+            <span class="fx-actions">
+              <span class="fx-btn fx-pageaction fx-extra"><svg><use href="#i-reader"/></svg></span>
+              <span class="fx-btn fx-pageaction fx-extra"><svg><use href="#i-translate"/></svg></span>
+              <span class="fx-btn fx-pageaction"><svg><use href="#i-star"/></svg></span>
+            </span>
+          </span>
+          <span class="fx-btn fx-puzzle-left"><svg><use href="#i-puzzle"/></svg></span>
+        </div>
+        <div class="fx-tabs">
+          <span class="fx-tab is-sel" data-url="github.com/Firnschnee/FoxOne"><i class="fx-fav"></i><span>Firnschnee/FoxOne: A minimalistic one-line theme</span></span>
+          <span class="fx-tab" data-url="developer.mozilla.org/en-US/docs/Web/CSS"><i class="fx-fav"></i><span>CSS: Cascading Style Sheets | MDN</span></span>
+          <span class="fx-tab" data-url=""><i class="fx-fav"></i><span>New Tab</span></span>
+          <span class="fx-btn"><svg><use href="#i-plus"/></svg></span>
+          <span class="fx-btn fx-alltabs"><svg><use href="#i-down"/></svg></span>
+        </div>
+        <span class="fx-drag"></span>
+        <span class="fx-btn fx-ext"><svg><use href="#i-ext-a"/></svg></span>
+        <span class="fx-btn fx-ext"><svg><use href="#i-ext-b"/></svg></span>
+        <span class="fx-btn fx-puzzle-right"><svg><use href="#i-puzzle"/></svg></span>
+        <span class="fx-btn fx-menu"><svg><use href="#i-menu"/></svg></span>
+        <span class="fx-win">
+          <span class="fx-btn"><svg><use href="#i-min"/></svg></span>
+          <span class="fx-btn"><svg><use href="#i-max"/></svg></span>
+          <span class="fx-btn"><svg><use href="#i-close"/></svg></span>
+        </span>
+      </div>
+      <div class="fx-under">
+       <div class="fx-bm">
+        <span class="fx-bm-item"><i class="fx-fav"></i>GitHub</span>
+        <span class="fx-bm-item"><i class="fx-fav"></i>MDN</span>
+        <span class="fx-bm-item"><i class="fx-fav"></i>Gruvbox</span>
+        <span class="fx-bm-item"><i class="fx-fav"></i>userChrome</span>
+        <span class="fx-bm-item"><i class="fx-fav"></i>Reading list</span>
+       </div>
+       <div class="fx-page">
+        <i class="fx-line" style="width:38%"></i><i class="fx-line" style="width:24%"></i><i class="fx-line" style="width:31%"></i>
+        <div class="fx-find">
+          <span class="fx-find-text">New</span>
+          <span class="fx-btn"><svg><use href="#i-up"/></svg></span>
+          <span class="fx-btn"><svg><use href="#i-down"/></svg></span>
+          <span class="fx-btn fx-find-opt fx-find-hl">[ab]</span>
+          <span class="fx-btn fx-find-opt fx-find-case">Aa</span>
+          <span class="fx-btn fx-find-opt fx-find-dia">aá</span>
+          <span class="fx-btn fx-find-opt fx-find-word"><u>ab</u></span>
+          <span class="fx-btn"><svg><use href="#i-close"/></svg></span>
+        </div>
+       </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="cfg-fine">The sketch is drawn in HTML, it is not Firefox, but it runs on the values from the form. Click a tab to select it, the third one is a fresh tab. Click the URL field to focus it. Rest the pointer on the address for the bookmarks bar, on the star or the shield for their icons, on the hamburger for the extension icons. Widths written in <code>vw</code> count against the sketch in place of the window, and the tab widths are the narrow-window pair.</p>
+
+  <div class="cfg-cols">
+    <form class="cfg-form" id="cfg-form" onsubmit="return false"></form>
+
+    <aside class="cfg-out" aria-label="Result">
+      <div class="cfg-out-head">
+        <span class="cfg-tag" id="cfg-count">no changes</span>
+        <button type="button" class="cfg-reset-all" id="cfg-reset-all" hidden>reset all</button>
+      </div>
+
+      <span class="cfg-seg" role="group" aria-label="Install layout">
+        <button type="button" data-mode="full" aria-pressed="true">whole files</button>
+        <button type="button" data-mode="import" aria-pressed="false">own files with import</button>
+      </span>
+      <p class="cfg-fine" id="cfg-mode-text"></p>
+
+      <h3>userChrome.css</h3>
+      <pre><code id="out-chrome"></code></pre>
+      <div class="cfg-actions">
+        <button type="button" class="btn" id="cfg-dl-chrome">download</button>
+        <button type="button" class="btn btn--ghost" id="cfg-copy-chrome">copy</button>
+      </div>
+
+      <h3>userContent.css</h3>
+      <pre><code id="out-content"></code></pre>
+      <div class="cfg-actions">
+        <button type="button" class="btn" id="cfg-dl-content">download</button>
+        <button type="button" class="btn btn--ghost" id="cfg-copy-content">copy</button>
+      </div>
+
+      <ul class="cfg-notes" id="cfg-notes"></ul>
+      <p class="cfg-fine" id="cfg-link-note" hidden>The address of this page now carries your changes. Bookmark it and they are back the next time you come here, for example after an update.</p>
+    </aside>
+  </div>
+</div>
+
+<script src="js/configurator.js" defer></script>
