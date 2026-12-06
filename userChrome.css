@@ -1486,6 +1486,20 @@ sidebar-main,
                   - var(--uc-extensions-button-width) * var(--uc-extensions-button-right)) !important;
   margin-inline-end: var(--uc-drag-space) !important;
 }
+/* Overflow: Firefox hides the + inside the strip and shows the toolbar's
+   #new-tab-button after it instead (tabs.css, [hasadjacentnewtabbutton]).
+   The drag space then sat between the tabs and the +, which floated off
+   toward the fixed buttons. While that swap is on, the + carries the drag
+   space behind it, so the order stays [tabs][+][drag] as before the overflow.
+   The clearance rules in the tab bar's extension section add
+   --uc-newtab-trail to whatever margin they give the +. (#107) */
+:root:not([customizing]) #tabbrowser-tabs:not([orient="vertical"])[overflow][hasadjacentnewtabbutton] {
+  margin-inline-end: 0 !important;
+}
+:where(:root:not([customizing]) #tabbrowser-tabs:not([orient="vertical"])[overflow][hasadjacentnewtabbutton]) + #new-tab-button {
+  --uc-newtab-trail: var(--uc-drag-space);
+  margin-inline-end: var(--uc-drag-space) !important;
+}
 
 /* Widen only while the results view is open. The toolbox-wide :focus-within
    from Cascade also fired when a tab's audio button took focus on mousedown,
@@ -3173,10 +3187,15 @@ sidebar-main {
   margin-inline-start: auto !important;
 }
 /* The last visible item gets the hamburger clearance. That's the extension
-   cluster, unless a flexible spacer has pushed a button there instead.
-   :where() lets the #13 rules take the clearance back while the icons are collapsed. */
-#TabsToolbar-customization-target > :is(toolbarbutton, toolbaritem):where(:not(#alltabs-button, [hidden])):where(:not(:has(~ :not(#alltabs-button, [hidden])))) {
-  margin-inline-end: var(--uc-hamburger-width) !important;
+   cluster, unless a flexible spacer has pushed a button there instead, or a
+   spring, spacer or separator is the last thing in the bar. Those are not
+   toolbarbuttons, so without them in the list nothing held the clearance and
+   the button before them slid under the fixed buttons. (#107)
+   :where() lets the #13 rules take the clearance back while the icons are collapsed.
+   --uc-newtab-trail is the drag space the toolbar + carries on overflow (see
+   the tab strip section), 0 everywhere else. */
+#TabsToolbar-customization-target > :is(toolbarbutton, toolbaritem, toolbarspring, toolbarspacer, toolbarseparator):where(:not(#alltabs-button, [hidden])):where(:not(:has(~ :not(#alltabs-button, [hidden])))) {
+  margin-inline-end: calc(var(--uc-hamburger-width) + var(--uc-newtab-trail, 0px)) !important;
 }
 
 /* Private windows: Firefox puts a mask toolbarbutton at the end of #TabsToolbar,
@@ -3188,8 +3207,16 @@ sidebar-main {
 #TabsToolbar .private-browsing-indicator-button {
   margin-inline-end: var(--uc-hamburger-width) !important;
 }
-:root[privatebrowsingmode]:has(#TabsToolbar .private-browsing-indicator-button) #TabsToolbar-customization-target > :is(toolbarbutton, toolbaritem):where(:not(#alltabs-button, [hidden])):where(:not(:has(~ :not(#alltabs-button, [hidden])))) {
-  margin-inline-end: 0 !important;
+:root[privatebrowsingmode]:has(#TabsToolbar .private-browsing-indicator-button) #TabsToolbar-customization-target > :is(toolbarbutton, toolbaritem, toolbarspring, toolbarspacer, toolbarseparator):where(:not(#alltabs-button, [hidden])):where(:not(:has(~ :not(#alltabs-button, [hidden])))) {
+  margin-inline-end: var(--uc-newtab-trail, 0px) !important;
+}
+
+/* Firefox gives a flexible space min-width 28px (toolbarbuttons.css). In the
+   tab bar that gap stayed between the + and the fixed buttons once the tabs
+   overflowed and squeezed the spring to its minimum. The spring may shrink
+   to nothing here: it only fills free space, the tabs need every pixel. (#107) */
+#TabsToolbar-customization-target > toolbarspring {
+  min-width: 0 !important;
 }
 
 /* Customize mode wraps every item in a toolbarpaletteitem, so none of the
@@ -3226,15 +3253,19 @@ sidebar-main {
   /* A button right before the collapsed cluster, pushed to the edge by a
      flexible space, would slide under the hamburger once the cluster folds
      to zero. It takes over the clearance while collapsed and hands it back
-     on reveal, when the cluster's padding carries it again. Private windows
+     on reveal, when the cluster's padding carries it again. The same goes
+     for a spring, spacer or separator right before the cluster: with
+     [+][spring][cluster] nothing held the clearance, and once the tabs
+     overflowed and the spring shrank to its minimum, the toolbar's new-tab
+     button slid under the puzzle (#107). Private windows
      with the mask are left out: the mask holds the clearance there (ESR 153
      has none and is treated like a normal window, #97). The transition sits
      in its own low-specificity rule so the reduced-motion block still wins. */
-  #TabsToolbar-customization-target > toolbarbutton:where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
+  #TabsToolbar-customization-target > :is(toolbarbutton, toolbarspring, toolbarspacer, toolbarseparator):where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
     transition: margin-inline-end 0.2s ease !important;
   }
-  :root:where(:not([privatebrowsingmode]:has(#TabsToolbar .private-browsing-indicator-button))) #TabsToolbar-customization-target > toolbarbutton:where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
-    margin-inline-end: var(--uc-hamburger-width) !important;
+  :root:where(:not([privatebrowsingmode]:has(#TabsToolbar .private-browsing-indicator-button))) #TabsToolbar-customization-target > :is(toolbarbutton, toolbarspring, toolbarspacer, toolbarseparator):where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
+    margin-inline-end: calc(var(--uc-hamburger-width) + var(--uc-newtab-trail, 0px)) !important;
   }
 
   /* Reveal: hovering the hamburger, an extension item itself (the bridge), or
@@ -3289,8 +3320,8 @@ sidebar-main {
     :has(#TabsToolbar-customization-target > toolbaritem:hover):where(:not(:has(#TabsToolbar-customization-target > toolbaritem:hover ~ :not(toolbaritem, #alltabs-button, [hidden])))),
     :has(#TabsToolbar-customization-target > toolbaritem [open]),
     :has(#TabsToolbar .private-browsing-indicator-button:hover)
-  ) #TabsToolbar-customization-target > toolbarbutton:where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
-    margin-inline-end: 0 !important;
+  ) #TabsToolbar-customization-target > :is(toolbarbutton, toolbarspring, toolbarspacer, toolbarseparator):where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
+    margin-inline-end: var(--uc-newtab-trail, 0px) !important;
   }
 }
 
@@ -3334,9 +3365,9 @@ sidebar-main {
   /* The last visible item and the private-window mask now clear two fixed
      buttons instead of one. The private-window zeroing of that item's margin
      above outranks this by specificity, so it keeps working. */
-  #TabsToolbar-customization-target > :is(toolbarbutton, toolbaritem):where(:not(#alltabs-button, [hidden])):where(:not(:has(~ :not(#alltabs-button, [hidden])))),
+  #TabsToolbar-customization-target > :is(toolbarbutton, toolbaritem, toolbarspring, toolbarspacer, toolbarseparator):where(:not(#alltabs-button, [hidden])):where(:not(:has(~ :not(#alltabs-button, [hidden])))),
   #TabsToolbar .private-browsing-indicator-button {
-    margin-inline-end: calc(var(--uc-hamburger-width) + var(--uc-extensions-button-width)) !important;
+    margin-inline-end: calc(var(--uc-hamburger-width) + var(--uc-extensions-button-width) + var(--uc-newtab-trail, 0px)) !important;
   }
 
   /* Hover-reveal (#13) with the puzzle in between: the collapsed cluster
@@ -3350,8 +3381,8 @@ sidebar-main {
     }
     /* The button before the collapsed cluster clears both fixed buttons,
        and drops it on reveal, the puzzle's hover included. */
-    :root:where(:not([privatebrowsingmode]:has(#TabsToolbar .private-browsing-indicator-button))) #TabsToolbar-customization-target > toolbarbutton:where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
-      margin-inline-end: calc(var(--uc-hamburger-width) + var(--uc-extensions-button-width)) !important;
+    :root:where(:not([privatebrowsingmode]:has(#TabsToolbar .private-browsing-indicator-button))) #TabsToolbar-customization-target > :is(toolbarbutton, toolbarspring, toolbarspacer, toolbarseparator):where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
+      margin-inline-end: calc(var(--uc-hamburger-width) + var(--uc-extensions-button-width) + var(--uc-newtab-trail, 0px)) !important;
     }
     :root:is(
       :has(#PanelUI-button:hover),
@@ -3359,8 +3390,8 @@ sidebar-main {
       :has(#TabsToolbar-customization-target > toolbaritem:hover):where(:not(:has(#TabsToolbar-customization-target > toolbaritem:hover ~ :not(toolbaritem, #alltabs-button, [hidden])))),
       :has(#TabsToolbar-customization-target > toolbaritem [open]),
       :has(#TabsToolbar .private-browsing-indicator-button:hover)
-    ) #TabsToolbar-customization-target > toolbarbutton:where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
-      margin-inline-end: 0 !important;
+    ) #TabsToolbar-customization-target > :is(toolbarbutton, toolbarspring, toolbarspacer, toolbarseparator):where(:not(#alltabs-button, [hidden])):where(:has(~ toolbaritem:not([hidden]))):where(:not(:has(~ :not(toolbaritem, #alltabs-button, [hidden])))) {
+      margin-inline-end: var(--uc-newtab-trail, 0px) !important;
     }
     :root:is(
       :has(#PanelUI-button:hover),
@@ -4784,7 +4815,7 @@ html[id^="taskbartab"] #unified-extensions-button {
 
   /* Tabstrip extension-icon reveal */
   #TabsToolbar-customization-target > toolbaritem,
-  #TabsToolbar-customization-target > toolbarbutton:where(:has(~ toolbaritem)) { transition: none !important; }
+  #TabsToolbar-customization-target > :is(toolbarbutton, toolbarspring, toolbarspacer, toolbarseparator):where(:has(~ toolbaritem)) { transition: none !important; }
 
   /* Nav-bar extension-icon reveal (vertical tabs). The hide rule keeps its vertical-tabs gate inside :where(), so the
      two selectors tie and the later position wins. Only the durations go: the close delay is what lets the pointer
