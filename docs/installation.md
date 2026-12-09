@@ -6,7 +6,7 @@ title: Installation
 # Installation
 
 ---
-> FoxOne needs Firefox 153 ESR or newer with the Nova design turned on (step 2). It is tested with Firefox 160 and 153 ESR on Windows, macOS and Linux (GNOME).
+> FoxOne needs Firefox 153 ESR or newer with the Nova design turned on (step 2). It is tested with Firefox 162 and 153 ESR on Windows, macOS and Linux (GNOME).
 >
 > Running classic (pre-Nova) Firefox? Use the [2.3](https://github.com/Firnschnee/FoxOne/releases/tag/2.3) release, the last one built for it.
 
