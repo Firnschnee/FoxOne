@@ -4249,8 +4249,12 @@ tab-split-view-wrapper {
    rounded corner per side ("toothpaste"). Match the status panel: square all
    corners (step 1) and float it off the corner by the same spacing, mirrored
    to the right edge since the footer hugs bottom-right, not bottom-left
-   (step 2). */
-split-view-footer {
+   (step 2).
+   Firefox 162 renamed the element from split-view-footer to address-footer,
+   with the same native rules (content-area.css). Both names are listed
+   because ESR 153 still has the old one. */
+split-view-footer,
+address-footer {
   border: none !important;
   border-radius: var(--uc-radius-surface) !important;
   box-shadow: none !important;
