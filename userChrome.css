@@ -488,25 +488,16 @@
 
   /* URL bar. Nova renamed the field text tokens (--toolbar-field-color →
      --toolbar-field-text-color, and --toolbar-field-focus-color →
-     --toolbar-field-text-color-focus, word order flipped). FoxOne's old
-     overrides miss the new names, so the field text drifted to Nova's
-     lilac default (#e7e1f8). Pin the renamed tokens to the palette text
-     colour too (issue: URL-bar text tint under browser.nova.enabled). */
+     --toolbar-field-text-color-focus, word order flipped). Left alone, the
+     field text drifts to Nova's lilac default (#e7e1f8), so the renamed
+     tokens are pinned to the palette text colour (issue: URL-bar text tint
+     under browser.nova.enabled). --toolbar-field-color itself and
+     --toolbar-field-focus-background-color are no longer set: no supported
+     Firefox reads them, ESR 153 included. */
   --toolbar-field-background-color: var(--uc-color-base) !important;
-  --toolbar-field-color: var(--uc-color-text) !important;
   --toolbar-field-text-color: var(--uc-color-text) !important;
   --toolbar-field-focus-color: var(--uc-color-text) !important;
   --toolbar-field-text-color-focus: var(--uc-color-text) !important;
-  --toolbar-field-focus-background-color: var(--uc-color-surface) !important;
-
-  /* Popups & panels – legacy token names, pre-Nova builds only. Nova
-     retired the --arrowpanel-* family; its replacements are set per-popup
-     below (see POPUP SURFACES). Values match that block: base background
-     so panels and context menus read as one surface. */
-  --arrowpanel-background: var(--uc-color-base) !important;
-  --arrowpanel-color: var(--uc-color-text) !important;
-  --arrowpanel-border-color: var(--uc-color-surface) !important;
-  --panel-item-hover-bgcolor: var(--uc-color-hover) !important;
 
   /* Content container behind the page. Painting it base kills the white
      flash Firefox shows while a page loads or during navigation. Chrome
@@ -518,16 +509,11 @@
 /* Sidebar. Current builds paint the revamped sidebar panel (#sidebar,
    sidebar.css under sidebar.revamp) with --sidebar-background-color,
    whose dark default is rgb(28 27 34) - a blue-grey that ignores the
-   FoxOne palette. The --lwt-* names below are only consumed when a theme
-   extension sets them, so pin the real tokens too. Private windows keep
-   it, like popups and dialogs (see the header above). */
+   FoxOne palette. Private windows keep it, like popups and dialogs (see
+   the header above). */
 :root:is(:not([lwtheme]), [privatebrowsingmode]) {
   --sidebar-background-color: var(--uc-color-base) !important;
   --sidebar-text-color: var(--uc-color-text) !important;
-  --lwt-sidebar-background-color: var(--uc-color-base) !important;
-  --lwt-sidebar-text-color: var(--uc-color-text) !important;
-  --lwt-sidebar-border-color: var(--uc-color-surface) !important;
-  --sidebar-highlight-background-color: var(--uc-color-hover) !important;
 }
 
 /* ----------------------------------------------------------------------
@@ -790,8 +776,8 @@ menupopup :is(menuitem, menu)[_moz-menuactive][disabled] {
 }
 
 /* Accent & identity – always applied, including under a dynamic theme, so
-   FoxOne stays recognisable: the selected-tab line/text, focus ring, the
-   attention icon fill, and the deliberate transparent tab-hover (issue #16). */
+   FoxOne stays recognisable: the selected-tab line/text, the attention icon
+   fill, and the deliberate transparent tab-hover (issue #16). */
 :root {
   --lwt-tab-line-color: var(--uc-color-accent) !important;
   --tab-selected-textcolor: var(--uc-color-accent) !important;
@@ -802,12 +788,9 @@ menupopup :is(menuitem, menu)[_moz-menuactive][disabled] {
   --tab-text-color-hover: var(--uc-tab-hover-text) !important;
   /* Kill native grey hover background – hover is a title-colour cue (issue #16).
      Nova renamed the token to --tab-background-color-hover (word order
-     flipped, tab.tokens.css); override both names. */
-  --tab-hover-background-color: transparent !important;
+     flipped, tab.tokens.css). */
   --tab-background-color-hover: transparent !important;
-  --lwt-toolbarbutton-icon-fill-attention: var(--uc-color-accent) !important;
   --toolbarbutton-icon-fill-attention: var(--uc-color-accent) !important;
-  --toolbar-field-focus-border-color: var(--uc-color-accent) !important;
 }
 
 /* Toolbox background – forced to base only when no dynamic theme is active;
@@ -891,8 +874,7 @@ menupopup :is(menuitem, menu)[_moz-menuactive][disabled] {
 /* Nova paints the URL field fill on .urlbar-input-container (the legacy
    .urlbar-background is transparent), so back the variable override above with
    a direct paint of the element to the frame tone. */
-:root[lwtheme] .urlbar-input-container,
-:root[lwtheme] #urlbar-input-container {
+:root[lwtheme] .urlbar-input-container {
   background-color: var(--lwt-accent-color) !important;
 }
 
@@ -984,7 +966,6 @@ menupopup :is(menuitem, menu)[_moz-menuactive][disabled] {
 #TabsToolbar,
 #navigator-toolbox,
 #sidebar-box,
-#sidebar-main,
 sidebar-main,
 #sidebar,
 #nav-bar {
@@ -997,7 +978,6 @@ sidebar-main,
 #PersonalToolbar,
 #navigator-toolbox,
 #sidebar-box,
-#sidebar-main,
 sidebar-main,
 #sidebar,
 #nav-bar {
@@ -1008,12 +988,8 @@ sidebar-main,
   display: none !important;
 }
 
-/* fix Shield Icon padding – Nova moved urlbar-input-container from id to
-   class, so match both. */
-#urlbar-input-container[pageproxystate="valid"]
-  > #tracking-protection-icon-container
-  > #tracking-protection-icon-box
-  > #tracking-protection-icon,
+/* fix Shield Icon padding. Nova moved urlbar-input-container from id to
+   class. */
 .urlbar-input-container[pageproxystate="valid"]
   > #tracking-protection-icon-container
   > #tracking-protection-icon-box
@@ -1318,7 +1294,10 @@ sidebar-main,
      still holds the typed text. While the edit is live the [open] guard
      hides the bar anyway. Navigating restores "valid" and the normal
      fade-out takes over. Nova moved urlbar-input-container from id to
-     class, so match both (same dance as the shield-icon fix further up). */
+     class. The id branch matches nothing on any supported Firefox, but it
+     stays: :has() ranks by its strongest argument, so dropping the id would
+     put this rule one id lower against the other #PersonalToolbar rules.
+     The same holds for the find bar's copy of this condition (FINDBAR). */
   @container style(--uc-dynamic-bookmarks-newtab: 1) {
     #navigator-toolbox:not(:has(#urlbar[open])):has(
       #urlbar-input-container[pageproxystate="invalid"],
@@ -1464,11 +1443,6 @@ sidebar-main,
   contain: inline-size !important;
 }
 
-#titlebar {
-  width: calc(100vw - var(--uc-urlbar-min-width) - 1px);
-  transition: width 0.25s ease !important;
-}
-
 #TabsToolbar {
   width: 100%;
 }
@@ -1518,19 +1492,12 @@ sidebar-main,
     width: 100%;
   }
 }
-#navigator-toolbox:has(.urlbarView:popover-open, #urlbar[open]) #titlebar {
-  width: calc(100vw - var(--uc-urlbar-max-width) - 1px);
-}
 
 /* Vertical tabs – toolbar layout override.
    Tabs live in the sidebar, so the toolbar only holds URL bar + buttons.
    Uses :has() to detect vertical mode reliably in userChrome.css. */
 :root:has(#tabbrowser-tabs[orient="vertical"]) #nav-bar {
   flex: 1 !important;
-  width: auto !important;
-}
-
-:root:has(#tabbrowser-tabs[orient="vertical"]) #titlebar {
   width: auto !important;
 }
 
@@ -1626,10 +1593,14 @@ sidebar-main,
 /* Nova frames every .chrome-block container (toolbox, sidebar, content) with
    a 4px margin and an 8px radius (--chrome-block-radius), letting the window
    background show through as a border and leaving panels floating inset.
-   #navigator-toolbox, #sidebar-main and others all carry class="chrome-block".
-   FoxOne is edge-to-edge, so flatten them all at the source. Side effects:
-   removes the toolbox 4px top margin (realigns #PanelUI-button, fixed top:0),
-   the sidebar side gaps, and the AI-panel height/strip mismatch. */
+   #navigator-toolbox, #sidebar-container and #sidebar-box carry
+   class="chrome-block". FoxOne is edge-to-edge, so flatten them all at the
+   source. Side effects: removes the toolbox 4px top margin (realigns
+   #PanelUI-button, fixed top:0), the sidebar side gaps, and the AI-panel
+   height/strip mismatch.
+   ESR 153 only. By Firefox 160 the class and --chrome-block-radius are gone,
+   so no .chrome-block selector in this file matches there. They can all go
+   once ESR 153 is retired. */
 .chrome-block {
   margin-inline: 0 !important;
   margin-bottom: 0 !important;
@@ -1694,7 +1665,6 @@ sidebar-main,
 }
 
 #browser,
-#appcontent,
 #tabbrowser-tabbox,
 /* Nova frames .browserContainer with a FULL 1px border (all four edges),
    not just a top separator: border-top pushed the content 1px below the
@@ -1722,8 +1692,6 @@ sidebar-main,
 
 #urlbar,
 #urlbar *,
-#urlbar-background,
-#urlbar-input-container,
 #urlbar-container {
   border-radius: 0 !important;
 }
@@ -1734,8 +1702,7 @@ sidebar-main,
    hover, icon chips and result buttons are all transparent under FoxOne, so
    their corners are invisible either way, and an 8px radius on a 16px icon
    chip would only look wrong. Descendant selectors because `#urlbar *`
-   carries an id and out-specifies a bare class; legacy id and Nova class are
-   both covered, same pairing as the colour rules further down.
+   carries an id and out-specifies a bare class.
 
    Exactly ONE box per state, never both. .urlbar-background and
    .urlbar-input-container are stacked, both painted, and not the same height:
@@ -1751,14 +1718,12 @@ sidebar-main,
    the bar like a sheet and rounds only where it meets the page; at rest the
    field is toolbar-on-toolbar, so the missing top radius is invisible there
    either way. */
-#urlbar #urlbar-background,
 #urlbar .urlbar-background {
   border-radius: 0 0 var(--uc-radius-surface) var(--uc-radius-surface) !important;
 }
 
 /* Under a dynamic theme the fill moves to .urlbar-input-container (see
    DYNAMIC-THEME COMPAT), so the radius follows it – and only there. */
-:root[lwtheme] #urlbar #urlbar-input-container,
 :root[lwtheme] #urlbar .urlbar-input-container {
   border-radius: var(--uc-radius-surface) !important;
 }
@@ -1777,9 +1742,8 @@ sidebar-main,
 /* Nova rebuilt the urlbar as <moz-urlbar> and moved its internals from
    id to class (.urlbar-background, .urlbar-input-container). The new
    .urlbar-input-container carries a 1px deemphasized border
-   (urlbar-searchbar.css). Reset both the legacy id and the Nova classes
-   so the field keeps blending into the toolbar across channels. */
-#urlbar-background,
+   (urlbar-searchbar.css). Reset the border on both classes so the field
+   keeps blending into the toolbar. */
 .urlbar-background,
 .urlbar-input-container {
   border: none !important;
@@ -1788,16 +1752,13 @@ sidebar-main,
 /* [focused] is a boolean attribute: Firefox 157 sets it via
    toggleAttribute("focused", true), i.e. with an empty value, so every
    [focused="true"] selector in this file silently stopped matching (#52). */
-#urlbar[focused] > #urlbar-background,
 #urlbar[focused] > .urlbar-background,
-#urlbar:not([open]) > #urlbar-background,
 #urlbar:not([open]) > .urlbar-background {
   /* The field tone (issue #28): --uc-color-base normally, --lwt-accent-color
      under a dynamic theme, both resolved via --toolbar-field-background-color. */
   background: var(--toolbar-field-background-color) !important;
 }
 
-#urlbar[open] > #urlbar-background,
 #urlbar[open] > .urlbar-background {
   background: var(--toolbar-field-background-color) !important;
   /* Nova ships the open results panel without the border/shadow that used
@@ -1891,11 +1852,9 @@ sidebar-main,
   --urlbarView-result-button-background-opacity: 0 !important;
   --urlbarView-action-button-background-color: transparent !important;
   --urlbarView-action-button-hover-background-color: transparent !important;
-  --urlbarView-hover-background: transparent !important;
   /* Nova renamed the row-hover token (lowercase "view", urlbar/tokens.css)
-     and paints it on the row itself, not the row-inner; the camelCase one
-     above is the dead Proton name. Selected counterpart included so both
-     states rely on accent text alone. */
+     and paints it on the row itself, not the row-inner. Selected counterpart
+     included so both states rely on accent text alone. */
   --urlbarview-background-color-hover: transparent !important;
   --urlbarview-background-color-selected: transparent !important;
 }
@@ -1909,7 +1868,6 @@ sidebar-main,
 .urlbarView-button-result-menu,
 .urlbarView-button-result-menu:hover,
 .urlbarView-button-result-menu:active,
-.urlbarView-row-button-menu,
 .urlbarView-row[selected] :is(.urlbarView-row-buttons, .urlbarView-button-menu, .urlbarView-button-result-menu),
 .urlbarView-row:hover :is(.urlbarView-row-buttons, .urlbarView-button-menu, .urlbarView-button-result-menu) {
   background-color: transparent !important;
@@ -1941,8 +1899,7 @@ sidebar-main,
   fill: var(--uc-color-accent) !important;
 }
 
-.urlbar-icon,
-#urlbar-go-button {
+.urlbar-icon {
   margin: auto;
 }
 
@@ -2002,7 +1959,6 @@ sidebar-main,
    native hover/active background so colour alone signals the interaction. */
 #nav-bar .toolbarbutton-1 {
   --toolbarbutton-hover-background: transparent !important;
-  --toolbarbutton-active-background: transparent !important;
 }
 /* The variable above does not cover every channel, so also clear the chip
    directly on the icon/badge-stack in the hover and active/open states. */
@@ -2023,7 +1979,6 @@ sidebar-main,
    miss it. Same fill model and background clear, scoped to its two ids. */
 :is(#tabs-newtab-button, #new-tab-button) {
   --toolbarbutton-hover-background: transparent !important;
-  --toolbarbutton-active-background: transparent !important;
 }
 :is(#tabs-newtab-button, #new-tab-button):is(:hover, :active, [open]) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
   background-color: transparent !important;
@@ -2042,7 +1997,6 @@ sidebar-main,
    outright, dimmed toward base at rest); hover lifts it to full accent. */
 #PlacesChevron {
   --toolbarbutton-hover-background: transparent !important;
-  --toolbarbutton-active-background: transparent !important;
   --toolbarbutton-icon-fill: color-mix(in srgb, var(--uc-color-accent) 65%, var(--uc-color-base)) !important;
 }
 #PlacesChevron:is(:hover, :active, [open]) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
@@ -2131,7 +2085,6 @@ sidebar-main,
    ========================================================================== */
 #PersonalToolbar .bookmark-item {
   --toolbarbutton-hover-background: transparent !important;
-  --toolbarbutton-active-background: transparent !important;
 }
 #PersonalToolbar .bookmark-item:hover {
   background-color: transparent !important;
@@ -2265,17 +2218,12 @@ sidebar-main,
   padding: 0 !important;
 }
 
-/* square corners on all browser surfaces (Win 2000 vibe).
-   --browser-area-border-radius is the official knob (FF 138+).
-   Selectors below are a safety net in case Firefox bypasses the var. */
-:root {
-  --browser-area-border-radius: 0 !important;
-}
-
+/* square corners on all browser surfaces (Win 2000 vibe). The former knob,
+   --browser-area-border-radius (FF 138+), is gone from every supported
+   Firefox, so the selectors do the work. */
 .browserStack,
 #tabbrowser-tabbox,
 #sidebar-box,
-#sidebar-main,
 sidebar-main,
 .sidebar-panel,
 .sidebar-browser-stack,
@@ -2580,7 +2528,6 @@ sidebar-main {
 /* AI chatbot chrome – everything but the chat iframe lives inside
    chrome://browser/content/genai/chat.html, not browser.xhtml.
    #header = provider dropdown + settings/close buttons
-   #message-container = permission/error notifications (hidden = silent)
    #summarize-btn-container = "Seite zusammenfassen" strip
    #footer = wrapper around the summarize strip and the chatbot promo (158+).
      It carries a 1px border-top (var(--border-color)), so with only its
@@ -2588,7 +2535,6 @@ sidebar-main {
      ESR 153 has no #footer and puts that border on the summarize strip. */
 @-moz-document url-prefix(chrome://browser/content/genai/) {
   #header,
-  #message-container,
   #summarize-btn-container,
   #footer {
     display: none !important;
@@ -2781,7 +2727,6 @@ sidebar-main {
 }
 
 #pageActionButton { display: none !important; }
-#urlbar-go-button { display: none !important; }
 
 /* Context menu: "Open Link in Split View" (toggle in CONFIG). Hidden by
    default, restored via style query at 1. The old none/-moz-box toggle broke
@@ -3025,9 +2970,6 @@ sidebar-main {
 
 /* Hide private browsing indicator */
 .private-browsing-indicator-with-label { display: none !important; }
-
-/* Hide secondary tab label (e.g. playing indicator text) */
-.tab-secondary-label { display: none !important; }
 
 /* Hide vertical tabs new tab button */
 #vertical-tabs-newtab-button { display: none !important; }
@@ -3486,13 +3428,6 @@ sidebar-main {
 /* ==========================================================================
    TABS
    ========================================================================== */
-
-/* remove gap after pinned tabs */
-#tabbrowser-tabs[haspinnedtabs]:not([positionpinnedtabs])
-  > #tabbrowser-arrowscrollbox
-  > .tabbrowser-tab:nth-child(1 of :not([pinned], [hidden])) {
-  margin-inline-start: 0 !important;
-}
 
 /* remove tab shadow */
 .tabbrowser-tab > .tab-stack > .tab-background {
@@ -4755,9 +4690,8 @@ html[id^="taskbartab"] #unified-extensions-button {
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
 
-  /* Urlbar / titlebar width animation */
-  #nav-bar  { transition: none !important; }
-  #titlebar { transition: none !important; }
+  /* Urlbar width animation */
+  #nav-bar { transition: none !important; }
 
   /* Auto-hide nav buttons reveal. Source order alone is not enough here: the
      hide and hover rules carry two ids (#nav-bar plus the button), which

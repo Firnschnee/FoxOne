@@ -216,8 +216,9 @@
    (seen in issue #50); the page ground itself is set in the NEW TAB block
    above. about:blank and the blank fresh tab have no tokens at all, they
    are painted in the BLANK PAGES block.
-   Both the legacy --in-content-* names and the design tokens are set, so
-   older pages and token renames stay covered.
+   Only the design tokens count: the legacy --in-content-* names are gone
+   from every supported Firefox. Two of them survive as FoxOne's own
+   variables for the about:downloads rule.
    ========================================================================== */
 
 /* The chrome:// prefix covers the in-content SUBDIALOGS (site permissions,
@@ -234,7 +235,6 @@
      the light scheme with it. */
   :root {
     /* Page backgrounds */
-    --in-content-page-background: var(--uc-color-base) !important;
     --background-color-canvas: var(--uc-color-base) !important;
     /* Cards, message bars and info boxes sit flat on the canvas, same
        tone as the page; borders do the grouping. Under Nova the message
@@ -282,9 +282,9 @@
     --button-background-color-primary-disabled: color-mix(in srgb, var(--uc-color-accent) 40%, var(--uc-color-base)) !important;
     --text-color: var(--uc-color-text) !important;
 
-    /* Legacy in-content names (pre-token pages) */
-    --in-content-accent-color: var(--uc-color-accent) !important;
-    --in-content-accent-color-active: var(--uc-color-accent) !important;
+    /* Legacy in-content names. No supported Firefox defines or reads them
+       any more. These two stay because a FoxOne rule further down reads
+       them. */
     --in-content-item-selected: var(--uc-color-accent) !important;
     --in-content-item-selected-text: var(--uc-color-base) !important;
   }
