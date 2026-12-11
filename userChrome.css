@@ -4174,9 +4174,21 @@ tab-split-view-wrapper {
    native pane outline, otherwise deleting the rule just lets the uncontrolled
    grey native border return. Panes are separated by the splitter alone. The
    old padding-bottom inset only existed to seat the amber outline and is gone
-   with it. */
+   with it.
+   Firefox 162 moved the native ring to a rounded ::after on the selected
+   pane, painted in the accent colour, so it showed up amber and clipped at
+   the corners. It is suppressed the same way. Since 160 Nova also rounds the
+   unselected pane itself (border-radius plus overflow: clip), which the
+   square-corner rule further up does not reach because it targets the
+   container, not the pane. */
 #tabbrowser-tabpanels[splitview] .split-view-panel > .browserContainer {
   outline: none !important;
+}
+#tabbrowser-tabpanels[splitview] .split-view-panel::after {
+  outline: none !important;
+}
+#tabbrowser-tabpanels[splitview] .split-view-panel {
+  border-radius: 0 !important;
 }
 
 /* The inactive pane's URL footer is Firefox' split-view echo of #statuspanel.
