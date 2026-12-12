@@ -229,8 +229,13 @@
    (chrome://browser/content/sanitize_v2.xhtml) and needs its own prefix,
    as do the two other subdialogs preferences opens from elsewhere: the
    helper-app picker behind Applications > "Use other…" (toolkit's
-   appPicker.xhtml, issue #95) and the add-search-engine dialog. */
-@-moz-document url-prefix("about:"), url-prefix("chrome://browser/content/preferences/"), url-prefix("chrome://browser/content/sanitize"), url-prefix("chrome://global/content/appPicker"), url-prefix("chrome://browser/content/search/addEngine") {
+   appPicker.xhtml, issue #95) and the add-search-engine dialog. The
+   screenshot preview (after "Save visible" / "Save full page") is the
+   same kind of tab dialog, chrome://browser/content/screenshots/
+   screenshots-preview.html; its Download moz-button is type="primary".
+   The region-selection overlay is not a document at all, see SCREENSHOT
+   OVERLAY at the end of the file. */
+@-moz-document url-prefix("about:"), url-prefix("chrome://browser/content/preferences/"), url-prefix("chrome://browser/content/sanitize"), url-prefix("chrome://global/content/appPicker"), url-prefix("chrome://browser/content/search/addEngine"), url-prefix("chrome://browser/content/screenshots/") {
   /* Every rule below reads --uc-color-* from the PALETTE block and follows
      the light scheme with it. */
   :root {
@@ -638,4 +643,33 @@ html[mozdisallowselectionprint] .editToolbar {
    title hover colour. */
 html[mozdisallowselectionprint] .toolbarButton.labeled {
   --doorhanger-hover-color: var(--uc-tab-hover-text) !important;
+}
+
+
+/* ==========================================================================
+   SCREENSHOT OVERLAY – the button bar under a dragged selection
+
+   Firefox draws the selection UI as anonymous content into the page, in a
+   shadow root that imports common.css. common-shared.css declares the
+   whole token set again on that root's :host(.anonymous-content-host),
+   which user sheets cannot reach. Repointing --color-accent-primary
+   further down does nothing: a var() inside a custom property resolves on
+   the element that declares it, so --button-background-color-primary and
+   --button-border (Nova: border colour = accent) arrive as finished violet.
+   Hence real properties on the buttons instead of tokens. The palette
+   variables come with fallbacks in case they don't inherit into the
+   overlay. Primary keeps the accent in every state, like the chrome;
+   plain buttons get the neutral hairline instead of Nova's accent ring. */
+
+#buttons-container .screenshots-button {
+  border-color: var(--uc-color-border, #504945) !important;
+}
+#buttons-container .screenshots-button.primary,
+#buttons-container .screenshots-button.primary:is(:hover, :active) {
+  background-color: var(--uc-color-accent, #fabd2f) !important;
+  border-color: var(--uc-color-accent, #fabd2f) !important;
+  color: var(--uc-color-base, #282828) !important;
+}
+#buttons-container .screenshots-button:focus-visible {
+  outline-color: var(--uc-color-accent, #fabd2f) !important;
 }
