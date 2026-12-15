@@ -1990,6 +1990,25 @@ sidebar-main,
   --toolbarbutton-icon-fill: var(--tab-selected-textcolor) !important;
 }
 
+/* Firefox's own buttons placed in the tab strip (Tab Groups, which 163
+   drops in after #alltabs-button on its own, Firefox View, anything the
+   user drags there) miss the #nav-bar rules too and showed Nova's grey
+   chip. Same fill model. Extension buttons are toolbaritems, not direct
+   .toolbarbutton-1 children, and keep their ring further down.
+   #ai-window-toggle is the Smart Window pill with its own tokens, left out. */
+#TabsToolbar-customization-target > .toolbarbutton-1:not(#ai-window-toggle) {
+  --toolbarbutton-hover-background: transparent !important;
+}
+#TabsToolbar-customization-target > .toolbarbutton-1:not(#ai-window-toggle):is(:hover, :active, [open]) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  background-color: transparent !important;
+}
+#TabsToolbar-customization-target > .toolbarbutton-1:not(#ai-window-toggle):hover {
+  --toolbarbutton-icon-fill: var(--uc-tab-hover-text) !important;
+}
+#TabsToolbar-customization-target > .toolbarbutton-1:not(#ai-window-toggle):is(:active, [open]) {
+  --toolbarbutton-icon-fill: var(--tab-selected-textcolor) !important;
+}
+
 /* Bookmarks-bar overflow chevron (">>"): lives in #PersonalToolbar, so the
    #nav-bar rules miss it. Same background clear as the buttons above, but
    the fill is accent by DEFAULT (Max's call: the chevron is a permanent
