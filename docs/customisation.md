@@ -47,11 +47,10 @@ The sidebar search boxes have a field ground of their own, a shade off base. Nei
 | `--uc-color-field` | `#1f1f1f` | Sidebar search box ground |
 | `--uc-light-color-field` | `#f9f5d7` | Sidebar search box ground, light scheme |
 
-Retheming takes more than these twelve values:
+Retheming takes more than the ten values of the two sets:
 
 * **`userContent.css` carries its own copy of both sets** in its PALETTE block. It styles the about: pages (settings, add-ons, the new tab page and the rest), and it cannot read `userChrome.css`'s variables. Change the values there too, or those pages stay Gruvbox. The block also holds the base colour a second time as `--uc-blank-filter`, see [Blank pages](#blank-pages-usercontentcss).
-* **The tab hover colour is separate:** `--uc-tab-hover-text` and `--uc-light-tab-hover-text`, in the table right above.
-* **The sidebar search boxes take the field pair,** `--uc-color-field` and `--uc-light-color-field`, in the table right above. The sidebar, Library and edit-bookmark rows follow the palette on their own.
+* **The tab hover colour and the field ground are separate pairs,** in the two tables right above. Everything else in `userChrome.css` follows the palette, the sidebar, Library and edit-bookmark rows included.
 
 ### Rounded corners
 

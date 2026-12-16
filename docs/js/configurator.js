@@ -362,6 +362,9 @@
   function lightTwin(name) { return name.replace(/^--uc-light-/, '--uc-'); }
   /* Settings that userContent.css repeats in its own CONFIG block. */
   var SHARED = ['--uc-rounded', '--uc-border-radius'];
+  /* Palette names only userChrome.css reads. userContent.css has no copy,
+     so they stay out of its file instead of landing in the not-found note. */
+  var CHROME_ONLY = ['--uc-color-field', '--uc-light-color-field'];
 
   /* about:blank is coloured through a filter chain. For a neutral grey the
      chain can be worked out, for any other colour it cannot. */
@@ -377,6 +380,7 @@
     var out = { plain: [], dark: [], light: [], blankByHand: [] };
     changedItems().forEach(function (item) {
       var v = state.get(item.name);
+      if (CHROME_ONLY.indexOf(item.name) !== -1) { return; }
       if (SHARED.indexOf(item.name) !== -1) { out.plain.push([item.name, v]); }
       else if (darkOnly(item.name)) { out.dark.push([item.name, v]); }
       else if (isLight(item.name)) { out.light.push([lightTwin(item.name), v]); }
@@ -492,9 +496,6 @@
     var anyColour = changedItems().some(function (i) { return i.type === 'color'; });
     var tabWidths = touched('--uc-active-tab-width') || touched('--uc-inactive-tab-width');
 
-    if (touched('--uc-color-accent') || touched('--uc-light-color-accent')) {
-      list.push('A few rules in userChrome.css cannot read variables and hold the accent as a literal: the selected rows in the sidebar and the Library window. They keep the default amber. <a href="customisation.html#color-palette">Customisation</a> lists the values to search for.');
-    }
     if (c.blankByHand.length) {
       list.push('<code>about:blank</code> keeps its default colour in the ' + c.blankByHand.join(' and the ') + ' scheme. It is painted through a filter chain, <code>--uc-blank-filter</code> in userContent.css, and this page can only work that out for a neutral grey. Tune the chain by hand or set <code>--uc-blank-canvas: 0</code>.');
     }

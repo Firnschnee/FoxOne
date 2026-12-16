@@ -58,8 +58,7 @@
   --uc-light-tab-hover-text: #855d22;
 
   /* Field ground of the sidebar search boxes, a shade off base: darker
-     than base in dark (FoxOne's compiled-in field dark, matches the
-     in-content standins), Gruvbox Light's hard-contrast ground in light.
+     than base in dark, Gruvbox Light's hard-contrast ground in light.
      Its own pair because neither value can be worked out from base. */
   --uc-color-field: #1f1f1f;
   --uc-light-color-field: #f9f5d7;
