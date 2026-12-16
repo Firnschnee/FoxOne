@@ -30,10 +30,10 @@
        variables, so change the values there too.
      - The tab hover colour is separate: --uc-tab-hover-text and
        --uc-light-tab-hover-text, right below the light palette.
-     - A few rules cannot read variables and hold literals: the accent
-       (#fabd2f dark / #b57614 light) on the sidebar's selected rows and in
-       the Library window, the field ground (#1f1f1f / #f9f5d7) on the
-       sidebar search boxes. Search this file for those hex values. */
+     - The sidebar search boxes take their own field ground:
+       --uc-color-field and --uc-light-color-field, right below the tab
+       hover pair. Everything else, the sidebar, Library and edit-bookmark
+       tree rows included, reads the palette. */
   --uc-color-base:    #282828;   /* main background (toolbar, frame) */
   --uc-color-surface: #3c3836;   /* secondary tone (borders, separators, focused URL field) */
   --uc-color-accent:  #fabd2f;   /* accent color (active tab, focus ring) */
@@ -56,6 +56,13 @@
      lighter amber on dark, darker amber on light. */
   --uc-tab-hover-text: #ffda85;
   --uc-light-tab-hover-text: #855d22;
+
+  /* Field ground of the sidebar search boxes, a shade off base: darker
+     than base in dark (FoxOne's compiled-in field dark, matches the
+     in-content standins), Gruvbox Light's hard-contrast ground in light.
+     Its own pair because neither value can be worked out from base. */
+  --uc-color-field: #1f1f1f;
+  --uc-light-color-field: #f9f5d7;
 
   /* ---------------------------------------------------------------------
      LOOK
@@ -439,6 +446,7 @@
     --uc-color-text:    var(--uc-light-color-text);
     --uc-color-hover:   var(--uc-light-color-hover);
     --uc-tab-hover-text: var(--uc-light-tab-hover-text);
+    --uc-color-field:   var(--uc-light-color-field);
   }
 }
 
@@ -2311,17 +2319,16 @@ sidebar-main {
    chrome pages under chrome://browser/content/sidebar/, same mechanic as the
    genai block below. Their "Chronik/Tabs durchsuchen" boxes are
    moz-input-search widgets in shadow roots; the background token inherits
-   through. #1f1f1f: FoxOne's compiled-in field dark (matches the in-content
-   standins), deliberately darker than base. */
+   through. The field takes --uc-color-field, deliberately darker than
+   base. */
 @-moz-document url-prefix(chrome://browser/content/sidebar/) {
   /* Search boxes ("Chronik/Lesezeichen/Tabs durchsuchen"). The
      --input-text-background-color token is redefined on :host INSIDE the
      widget shadow roots, so an inherited :root override never arrives.
      userChrome.css is a USER sheet and user sheets match inside shadow
-     trees – style the input directly. #1f1f1f: FoxOne's compiled-in field
-     dark (matches the in-content standins). */
+     trees – style the input directly. */
   input[type="search"] {
-    background-color: #1f1f1f !important;
+    background-color: var(--uc-color-field) !important;
   }
 
   /* Field radius: same global tokens as the about: pages in userContent
@@ -2336,12 +2343,13 @@ sidebar-main {
      --button-background-color-primary, which resolves to the OS accent
      (cyan block). Selection follows the FoxOne model instead: no
      background block, accent text. Rules pierce into the list shadow
-     trees for the same user-sheet reason as above; #fabd2f =
-     --uc-color-accent (tokens don't reach here either). */
+     trees for the same user-sheet reason as above. Firefox's tokens
+     don't reach the rows, but FoxOne's own --uc-* variables do: they are
+     set on :root of this document, and the light scheme swaps them. */
   sidebar-tab-row[selected],
   sidebar-bookmark-row[selected] {
     background-color: transparent !important;
-    color: #fabd2f !important;
+    color: var(--uc-color-accent) !important;
   }
 
   /* Hover – accent frame, no fill, same as the Library rows. Native fills
@@ -2357,27 +2365,8 @@ sidebar-main {
   details > summary:is(:hover, :active),
   .bookmark-folder-label:is(:hover, :active) {
     background-color: transparent !important;
-    box-shadow: inset 0 0 0 1px #fabd2f !important;
+    box-shadow: inset 0 0 0 1px var(--uc-color-accent) !important;
     border-radius: var(--uc-radius-surface, 0) !important;
-  }
-
-  /* Light scheme: the same two literals from the light palette. Field
-     #f9f5d7 is Gruvbox Light's hard-contrast ground, a shade off base like
-     #1f1f1f is in dark; #b57614 = --uc-light-color-accent. */
-  @media (prefers-color-scheme: light) {
-    input[type="search"] {
-      background-color: #f9f5d7 !important;
-    }
-    sidebar-tab-row[selected],
-    sidebar-bookmark-row[selected] {
-      color: #b57614 !important;
-    }
-    sidebar-tab-row:not([selected]):is(:hover, :active),
-    sidebar-bookmark-row:not([selected]):is(:hover, :active),
-    details > summary:is(:hover, :active),
-    .bookmark-folder-label:is(:hover, :active) {
-      box-shadow: inset 0 0 0 1px #b57614 !important;
-    }
   }
 }
 
@@ -2385,13 +2374,12 @@ sidebar-main {
    revamped Lit panel like history/synced tabs – the sidebar/ block above
    never reaches it. Its search box is a modern moz-input-search though, so
    the same shadow-piercing input rule works; the selection is a XUL tree
-   like the Library: FoxOne model via ::-moz-tree pseudos, hardcoded
-   #fabd2f = --uc-color-accent (tree pseudos cannot read variables),
-   with the light-palette twins (#f9f5d7 field, #b57614 accent) in the
-   light-scheme block, same split as the Library block. */
+   like the Library: FoxOne model via ::-moz-tree pseudos, which read
+   the palette variables like any other rule, so the light scheme needs
+   no copies here. */
 @-moz-document url("chrome://browser/content/places/bookmarksSidebar.xhtml") {
   input[type="search"] {
-    background-color: #1f1f1f !important;
+    background-color: var(--uc-color-field) !important;
   }
   /* Field radius, same tokens as the sidebar/ block above. */
   :root {
@@ -2406,13 +2394,13 @@ sidebar-main {
   }
   treechildren::-moz-tree-cell-text(selected),
   treechildren::-moz-tree-cell-text(selected, focus) {
-    color: #fabd2f !important;
+    color: var(--uc-color-accent) !important;
   }
   treechildren::-moz-tree-image(selected),
   treechildren::-moz-tree-image(selected, focus),
   treechildren::-moz-tree-twisty(selected),
   treechildren::-moz-tree-twisty(selected, focus) {
-    fill: #fabd2f !important;
+    fill: var(--uc-color-accent) !important;
   }
 
   /* Keyboard-cursor ring off and hover as an accent frame, both copied
@@ -2424,26 +2412,7 @@ sidebar-main {
   }
   treechildren::-moz-tree-row(hover) {
     background-color: transparent !important;
-    border: 1px solid #fabd2f !important;
-  }
-
-  @media (prefers-color-scheme: light) {
-    input[type="search"] {
-      background-color: #f9f5d7 !important;
-    }
-    treechildren::-moz-tree-row(hover) {
-      border-color: #b57614 !important;
-    }
-    treechildren::-moz-tree-cell-text(selected),
-    treechildren::-moz-tree-cell-text(selected, focus) {
-      color: #b57614 !important;
-    }
-    treechildren::-moz-tree-image(selected),
-    treechildren::-moz-tree-image(selected, focus),
-    treechildren::-moz-tree-twisty(selected),
-    treechildren::-moz-tree-twisty(selected, focus) {
-      fill: #b57614 !important;
-    }
+    border: 1px solid var(--uc-color-accent) !important;
   }
 }
 
@@ -4338,10 +4307,10 @@ html[id^="taskbartab"] #unified-extensions-button {
    Speicherort menulist next to them; the focused field takes surface,
    the urlbar model the Library fields use too.
 
-   Folder tree: a XUL <tree>, so ::-moz-tree-* pseudos that CANNOT read
-   CSS variables. Hardcoded on purpose, same as the LIBRARY block below:
-   #fabd2f = --uc-color-accent, #ffda85 = --uc-tab-hover-text, light
-   scheme #b57614 / #855d22. Native selection is SelectedItem (the
+   Folder tree: a XUL <tree>, so ::-moz-tree-* pseudos. They read the
+   palette variables like any other rule (the accent, and
+   --uc-tab-hover-text for hover), and the light scheme swaps those on
+   its own. Native selection is SelectedItem (the
    Windows accent, cyan here), hover a grey block. FoxOne popup model
    instead: no block, amber text for the selection, light amber for
    hover. Selected rules come after the hover rules so a hovered
@@ -4406,41 +4375,21 @@ html[id^="taskbartab"] #unified-extensions-button {
   outline: none !important;
 }
 #editBMPanel_folderTree > treechildren::-moz-tree-cell-text(hover) {
-  color: #ffda85 !important;
+  color: var(--uc-tab-hover-text) !important;
 }
 #editBMPanel_folderTree > treechildren::-moz-tree-image(hover),
 #editBMPanel_folderTree > treechildren::-moz-tree-twisty(hover) {
-  fill: #ffda85 !important;
+  fill: var(--uc-tab-hover-text) !important;
 }
 #editBMPanel_folderTree > treechildren::-moz-tree-cell-text(selected),
 #editBMPanel_folderTree > treechildren::-moz-tree-cell-text(selected, focus) {
-  color: #fabd2f !important;
+  color: var(--uc-color-accent) !important;
 }
 #editBMPanel_folderTree > treechildren::-moz-tree-image(selected),
 #editBMPanel_folderTree > treechildren::-moz-tree-image(selected, focus),
 #editBMPanel_folderTree > treechildren::-moz-tree-twisty(selected),
 #editBMPanel_folderTree > treechildren::-moz-tree-twisty(selected, focus) {
-  fill: #fabd2f !important;
-}
-
-@media (prefers-color-scheme: light) {
-  #editBMPanel_folderTree > treechildren::-moz-tree-cell-text(hover) {
-    color: #855d22 !important;
-  }
-  #editBMPanel_folderTree > treechildren::-moz-tree-image(hover),
-  #editBMPanel_folderTree > treechildren::-moz-tree-twisty(hover) {
-    fill: #855d22 !important;
-  }
-  #editBMPanel_folderTree > treechildren::-moz-tree-cell-text(selected),
-  #editBMPanel_folderTree > treechildren::-moz-tree-cell-text(selected, focus) {
-    color: #b57614 !important;
-  }
-  #editBMPanel_folderTree > treechildren::-moz-tree-image(selected),
-  #editBMPanel_folderTree > treechildren::-moz-tree-image(selected, focus),
-  #editBMPanel_folderTree > treechildren::-moz-tree-twisty(selected),
-  #editBMPanel_folderTree > treechildren::-moz-tree-twisty(selected, focus) {
-    fill: #b57614 !important;
-  }
+  fill: var(--uc-color-accent) !important;
 }
 
 /* The same form as a dialog of its own (bookmarkProperties.xhtml: "Neues
@@ -4477,12 +4426,9 @@ html[id^="taskbartab"] #unified-extensions-button {
    corners like the urlbar rows.
 
    Both panes (folder tree left, item list right) are XUL <tree>s and are
-   only styleable through ::-moz-tree-* pseudo-elements. Those CANNOT read
-   CSS variables – the palette values are hardcoded here on purpose:
-   #fabd2f = --uc-color-accent. Retheming means touching this block too.
-   The light scheme gets the same pseudos with #b57614 =
-   --uc-light-color-accent (block right after the hover rule); everything
-   past the pseudos is regular XUL and follows the palette swap on its own.
+   only styleable through ::-moz-tree-* pseudo-elements. Those read the
+   palette variables like any other rule (Firefox's own organizer.css
+   uses var() in them too), so the light scheme needs no copies here.
 
    The Downloads category is the one pane that is not a tree but a
    richlistbox (#downloadsListBox), covered with regular selectors in its
@@ -4501,14 +4447,14 @@ html[id^="taskbartab"] #unified-extensions-button {
   }
   treechildren::-moz-tree-cell-text(selected),
   treechildren::-moz-tree-cell-text(selected, focus) {
-    color: #fabd2f !important;
+    color: var(--uc-color-accent) !important;
   }
   /* Folder/page icons and twisties are context-fill – follow the text. */
   treechildren::-moz-tree-image(selected),
   treechildren::-moz-tree-image(selected, focus),
   treechildren::-moz-tree-twisty(selected),
   treechildren::-moz-tree-twisty(selected, focus) {
-    fill: #fabd2f !important;
+    fill: var(--uc-color-accent) !important;
   }
 
   /* Keyboard-cursor dashed ring: redundant next to the amber text
@@ -4524,23 +4470,7 @@ html[id^="taskbartab"] #unified-extensions-button {
   /* Hover – accent frame, no fill. */
   treechildren::-moz-tree-row(hover) {
     background-color: transparent !important;
-    border: 1px solid #fabd2f !important;
-  }
-
-  @media (prefers-color-scheme: light) {
-    treechildren::-moz-tree-cell-text(selected),
-    treechildren::-moz-tree-cell-text(selected, focus) {
-      color: #b57614 !important;
-    }
-    treechildren::-moz-tree-image(selected),
-    treechildren::-moz-tree-image(selected, focus),
-    treechildren::-moz-tree-twisty(selected),
-    treechildren::-moz-tree-twisty(selected, focus) {
-      fill: #b57614 !important;
-    }
-    treechildren::-moz-tree-row(hover) {
-      border-color: #b57614 !important;
-    }
+    border: 1px solid var(--uc-color-accent) !important;
   }
 
   /* ------------------------------------------------------------------

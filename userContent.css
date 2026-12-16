@@ -94,8 +94,8 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --newtab-background-color: #282828 !important;
-      --newtab-text-primary-color: #FFFFFF !important;
+      --newtab-background-color: var(--uc-color-base) !important;
+      --newtab-text-primary-color: var(--uc-color-text) !important;
     }
   }
 }
