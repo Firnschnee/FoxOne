@@ -40,11 +40,18 @@ The tab hover colour sits outside the two sets, one value per scheme:
 | `--uc-tab-hover-text` | `#ffda85` | Inactive tab title color on hover |
 | `--uc-light-tab-hover-text` | `#855d22` | Inactive tab title color on hover, light scheme |
 
-Retheming takes more than these ten values:
+The sidebar search boxes have a field ground of their own, a shade off base. Neither value can be worked out from base, so it is a pair too:
+
+| Variable | Default | Description |
+|---|---|---|
+| `--uc-color-field` | `#1f1f1f` | Sidebar search box ground |
+| `--uc-light-color-field` | `#f9f5d7` | Sidebar search box ground, light scheme |
+
+Retheming takes more than these twelve values:
 
 * **`userContent.css` carries its own copy of both sets** in its PALETTE block. It styles the about: pages (settings, add-ons, the new tab page and the rest), and it cannot read `userChrome.css`'s variables. Change the values there too, or those pages stay Gruvbox. The block also holds the base colour a second time as `--uc-blank-filter`, see [Blank pages](#blank-pages-usercontentcss).
 * **The tab hover colour is separate:** `--uc-tab-hover-text` and `--uc-light-tab-hover-text`, in the table right above.
-* **A few rules hold colours as literals,** because they cannot read variables: the accent on the sidebar's selected rows and in the Library window (`#fabd2f` dark, `#b57614` light), and the sidebar search boxes' field ground (`#1f1f1f` dark, `#f9f5d7` light). Search `userChrome.css` for those values and replace them.
+* **The sidebar search boxes take the field pair,** `--uc-color-field` and `--uc-light-color-field`, in the table right above. The sidebar, Library and edit-bookmark rows follow the palette on their own.
 
 ### Rounded corners
 
