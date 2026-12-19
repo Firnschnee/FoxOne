@@ -581,6 +581,17 @@
   --icon-color-information: var(--uc-color-accent) !important;
 }
 
+/* Help panel's Nova "switch device" promo. The visible container lives in
+   moz-promo's shadow root, so repoint its vibrant tokens on the host instead:
+   normal panel base and palette text rather than Nova's violet card, with an
+   amber outline to keep it distinct from the panel. The same surface guard as
+   above lets a dynamic theme keep ownership of its colours. */
+:root:is(:not([lwtheme]), [privatebrowsingmode]) #appMenu-nova-switch-device-promo {
+  --promo-background-color-vibrant: var(--uc-color-base) !important;
+  --promo-message-text-color-vibrant: var(--uc-color-text) !important;
+  --promo-border-color: var(--uc-color-accent) !important;
+}
+
 :root:not([lwtheme]) {
   --icon-color-accent-primary-desaturated: var(--uc-color-accent) !important;
   /* Generic chrome-button hover/active blocks (dark:
