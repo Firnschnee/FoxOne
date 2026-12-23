@@ -872,11 +872,14 @@ menupopup :is(menuitem, menu)[_moz-menuactive][disabled] {
    the tab-strip colour that sits behind FoxOne's transparent nav-bar). In Nova
    --toolbar-bgcolor is unset (renamed to --toolbar-background-color); revive it
    here too so FoxOne's own consumers (splitters, sound-overlay icons, bookmarks
-   bar) keep resolving under a theme.
+   bar) keep resolving under a theme. --toolbar-color is gone the same way and
+   now follows the theme's text colour: without it the audio badge on narrow
+   tabs lost its plate and its glyph had the colour of the bar behind it.
    ========================================================================== */
 
 :root[lwtheme] {
   --toolbar-bgcolor: var(--lwt-accent-color) !important;
+  --toolbar-color: var(--toolbar-text-color) !important;
   --toolbar-background-color: var(--lwt-accent-color) !important;
   --toolbox-background-color: var(--lwt-accent-color) !important;
   --toolbox-background-color-inactive: var(--lwt-accent-color) !important;
@@ -2175,13 +2178,12 @@ sidebar-main,
   animation: uc-progress 2.5s cubic-bezier(0.2, 0.6, 0.4, 1) forwards !important;
 }
 
-/* Inactive busy tabs – the tab text colour. FoxOne sets --toolbar-color only
-   without a theme, and Firefox no longer defines it at all (checked on 160).
-   Under a theme (private windows included) Firefox puts the theme's text
-   colour in --toolbar-text-color, so fall back to that, not to white. */
+/* Inactive busy tabs – the tab text colour. Under a theme (private windows
+   included) --toolbar-color is the theme's own, see DYNAMIC-THEME
+   COMPATIBILITY. */
 .tabbrowser-tab[busy]:not([selected], [pinned], :where(#tabbrowser-tabs[orient="vertical"]:not([expanded]) *)) .tab-background::before {
-  background: var(--toolbar-color, var(--toolbar-text-color)) !important;
-  box-shadow: 0 1px 10px 1px var(--toolbar-color, var(--toolbar-text-color)) !important;
+  background: var(--toolbar-color) !important;
+  box-shadow: 0 1px 10px 1px var(--toolbar-color) !important;
 }
 
 /* Top glow – busy tabs (pinned excluded: their ::after is the indicator) */
@@ -2203,8 +2205,8 @@ sidebar-main,
 
 /* Top glow – inactive tabs use the tab text colour, as above */
 .tabbrowser-tab[busy]:not([selected], [pinned], :where(#tabbrowser-tabs[orient="vertical"]:not([expanded]) *)) .tab-background::after {
-  background: var(--toolbar-color, var(--toolbar-text-color)) !important;
-  box-shadow: 0 1px 10px 1px var(--toolbar-color, var(--toolbar-text-color)) !important;
+  background: var(--toolbar-color) !important;
+  box-shadow: 0 1px 10px 1px var(--toolbar-color) !important;
 }
 
 @keyframes uc-progress {
