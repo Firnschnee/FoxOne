@@ -659,10 +659,22 @@ html[mozdisallowselectionprint] .toolbarButton.labeled {
    Hence real properties on the buttons instead of tokens. The palette
    variables come with fallbacks in case they don't inherit into the
    overlay. Primary keeps the accent in every state, like the chrome;
-   plain buttons get the neutral hairline instead of Nova's accent ring. */
+   plain buttons (X, Copy) get the neutral hairline instead of Nova's accent
+   ring at rest. On hover they fill with the light amber, on press with the
+   accent, where Nova has two shades of violet. The icon is filled with
+   currentColor and turns dark together with the label. */
 
 #buttons-container .screenshots-button {
   border-color: var(--uc-color-border, #504945) !important;
+}
+#buttons-container .screenshots-button:not(.primary):hover {
+  background-color: var(--uc-tab-hover-text, #ffda85) !important;
+  border-color: var(--uc-tab-hover-text, #ffda85) !important;
+  color: var(--uc-color-base, #282828) !important;
+}
+#buttons-container .screenshots-button:not(.primary):hover:active {
+  background-color: var(--uc-color-accent, #fabd2f) !important;
+  border-color: var(--uc-color-accent, #fabd2f) !important;
 }
 #buttons-container .screenshots-button.primary,
 #buttons-container .screenshots-button.primary:is(:hover, :active) {
